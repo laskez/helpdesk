@@ -15,6 +15,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.ZonedDateTime;
 import java.util.List;
 
@@ -24,13 +25,16 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final CategoryRepository categoryRepository;
     private final StatusHistoryRepository historyRepository;
+    private final Clock clock;
 
     public TicketService(TicketRepository ticketRepository,
                          CategoryRepository categoryRepository,
-                         StatusHistoryRepository historyRepository) {
+                         StatusHistoryRepository historyRepository,
+                         Clock clock) {
         this.ticketRepository = ticketRepository;
         this.categoryRepository = categoryRepository;
         this.historyRepository = historyRepository;
+        this.clock = clock;
     }
 
     @Transactional
@@ -44,7 +48,7 @@ public class TicketService {
         ticket.setCategory(category);
         ticket.setPriority(priority);
         ticket.setStatus(Ticket.Status.NEW);
-        ticket.setCreatedAt(ZonedDateTime.now());
+        ticket.setCreatedAt(ZonedDateTime.now(clock));
         ticket.setDeadline(deadline);
 
         return ticketRepository.save(ticket);
@@ -77,10 +81,11 @@ public class TicketService {
 
         ticket.setStatus(newStatus);
         if (newStatus == Ticket.Status.RESOLVED || newStatus == Ticket.Status.CANCELLED) {
-            ticket.setClosedAt(ZonedDateTime.now());
+            ticket.setClosedAt(ZonedDateTime.now(clock));
         }
 
-        StatusHistory history = new StatusHistory(ticket, oldStatus, newStatus, ZonedDateTime.now());
+        // История в одной транзакции
+        StatusHistory history = new StatusHistory(ticket, oldStatus, newStatus, ZonedDateTime.now(clock));
         historyRepository.save(history);
 
         return ticketRepository.save(ticket);
