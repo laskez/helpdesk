@@ -3,6 +3,7 @@ package com.example.helpdesk;
 import com.example.helpdesk.domain.Category;
 import com.example.helpdesk.domain.Ticket;
 import com.example.helpdesk.repository.CategoryRepository;
+import com.example.helpdesk.repository.TicketRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,11 +39,15 @@ class E2ETest {
     private RestTestClient restClient;
     @Autowired
     private CategoryRepository categoryRepository;
+    @Autowired
+    private TicketRepository ticketRepository;
+
     private Category testCategory;
 
     @BeforeEach
     void setUp() {
-        restClient.get().uri("/api/tickets").exchange();
+        ticketRepository.deleteAll();
+        categoryRepository.deleteAll();
         testCategory = categoryRepository.save(new Category("IT"));
     }
 
