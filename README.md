@@ -60,3 +60,8 @@ docker run -d --name helpdesk-app -p 8080:8080 -e DB_URL=jdbc:postgresql://db:54
 Health check fail: docker logs helpdesk-app
 
 Ошибка миграции: Проверить ``src/main/resources/db/migration/``
+
+## Статус CI/CD и образ
+
+*   [Успешный запуск пайплайна](https://github.com/laskez/helpdesk/actions/runs/47583915147)
+*   Docker Image: `ghcr.io/laskez/helpdesk:sha-9d2d1a7`
