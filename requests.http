@@ -1,0 +1,31 @@
+### Создать заявку
+POST http://localhost:8080/api/tickets
+Content-Type: application/json
+
+{
+  "title": "Не работает принтер",
+  "description": "Выдает ошибку при печати",
+  "categoryId": 1,
+  "priority": "HIGH",
+  "deadline": "2026-12-31T18:00:00+03:00"
+}
+
+### Получить заявку по ID
+GET http://localhost:8080/api/tickets/1
+
+### Сменить статус
+PATCH http://localhost:8080/api/tickets/1/status
+Content-Type: application/json
+
+{
+  "newStatus": "IN_PROGRESS"
+}
+
+### Получить историю
+GET http://localhost:8080/api/tickets/1/history
+
+### Получить статистику
+GET http://localhost:8080/api/reports/summary?from=2026-11-01T00:00:00%2B03:00&to=2026-12-31T23:59:59%2B03:00
+
+### Список заявок с фильтром
+GET http://localhost:8080/api/tickets?priority=HIGH&page=0&size=5

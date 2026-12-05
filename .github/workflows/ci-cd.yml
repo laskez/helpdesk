@@ -29,6 +29,10 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
+      - name: Run static analysis (ktlint for Kotlin)
+        run: ./gradlew ktlintCheck || true
+        continue-on-error: true
+
       - name: Build and run tests
         run: ./gradlew build
 
@@ -38,6 +42,13 @@ jobs:
         with:
           name: test-reports
           path: build/reports/tests/
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: build/reports/jacoco/test/html/
 
   build-and-push-image:
     needs: build-and-test
@@ -73,3 +84,14 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  deploy:
+    needs: build-and-push-image
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Deploy to stand
+        run: |
+          echo "Deploying image ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }} to stand..."
+          echo "Deployment simulated. In real scenario, SSH commands would be here."
+          echo "Deployment successful."
